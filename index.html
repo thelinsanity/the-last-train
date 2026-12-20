@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Last Train: Sleeper Car Escape</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- AAA ASSET LOADER -->
+  <div id="aaa-loader" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#1d150e 0%,#090b10 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ead7b0;font-family:Georgia,serif;transition:opacity .35s ease;">
+    <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#c99c4e;margin-bottom:10px;">Chemins de Fer de l'Indochine · 1936</div>
+    <div style="font-size:26px;letter-spacing:.12em;margin-bottom:18px;text-shadow:0 2px 14px rgba(255,190,90,.25);">THE LAST TRAIN</div>
+    <div style="width:260px;height:6px;background:rgba(255,220,160,.14);border:1px solid rgba(201,156,78,.45);border-radius:4px;overflow:hidden;">
+      <div id="aaa-load-fill" style="width:6%;height:100%;background:linear-gradient(90deg,#a6762e,#f3cf7a);transition:width .18s ease;"></div>
+    </div>
+    <div id="aaa-load-msg" style="margin-top:10px;font-size:12px;color:#b8a586;letter-spacing:.06em;">Loading AAA assets...</div>
+  </div>
+
+  <div id="canvas-wrap"></div>
+  <div id="vignette"></div>
+  <div id="reticle"></div>
+  <div id="hotspot-label"></div>
+
+  <!-- TOP HUD -->
+  <div id="hud-top" style="display:none;">
+    <div class="hud-pill">
+      <span id="hud-car-badge" class="hud-title-badge">CAR 4 · SLEEPER</span>
+      <span id="hud-timer" class="hud-timer">00:00</span>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-hint" class="btn-brass" aria-label="Hint"><span class="bi">💡</span><span class="bl"> Hint</span></button>
+      <button id="btn-sound" class="btn-brass" aria-label="Toggle sound" title="Toggle sound (M)"><span class="bi">🔊</span><span class="bl"> Sound</span></button>
+      <button id="btn-menu" class="btn-brass" aria-label="Back to menu" title="Back to menu"><span class="bi">☰</span><span class="bl"> Menu</span></button>
+    </div>
+  </div>
+
+  <button id="btn-back" class="btn-brass">← Back to Cabin</button>
+  <div id="toast"></div>
+
+  <!-- HINT POPUP -->
+  <div id="hint-box">
+    <div id="hint-tier" class="hint-tier">TIER 1 · NUDGE · FREE</div>
+    <div id="hint-text" class="hint-text"></div>
+    <div id="hint-ladder" class="hint-ladder" aria-hidden="true">
+      <span class="hl-step" data-t="1">1 · Free</span>
+      <span class="hl-step" data-t="2">2 · ▶ Ad</span>
+      <span class="hl-step" data-t="3">3 · ▶ Ad</span>
+    </div>
+    <div class="hint-foot">
+      <button id="btn-hint-more" class="btn-brass">▶ Watch Ad for Clues</button>
+      <button id="btn-hint-close" class="btn-brass">Close</button>
+    </div>
+  </div>
+
+  <!-- PUZZLE CLOSE-UP OVERLAY -->
+  <div id="puzzle-panel"></div>
+
+  <!-- BOTTOM HUD -->
+  <div id="hud-bottom" style="display:none;">
+    <div id="inventory-bar">
+      <span class="inv-label">Inventory</span>
+      <span class="inv-empty">Empty — inspect the carriage</span>
+    </div>
+    <div id="station-nav" aria-label="Jump to hotspot"></div>
+  </div>
+
+  <!-- TITLE SCREEN & 3-CARRIAGE JOURNEY SELECTOR -->
+  <div id="title-screen">
+    <div class="title-card title-card-wide">
+      <div class="title-eyebrow">3-Carriage Escape Journey · Midnight Storm</div>
+      <h1><span class="h1-line">THE LAST TRAIN:</span> <span class="h1-line">SLEEPER CAR ESCAPE</span></h1>
+      <div class="title-sub">Chuyến Tàu Cuối · Reunification Express — 3 Connected Carriages</div>
+
+      <div id="carriage-selector" class="carriage-selector" aria-label="Select Carriage"></div>
+
+      <div class="mode-picker">
+        <div id="mode-normal" class="mode-opt selected">
+          <strong>Normal Mode</strong>
+          <span>No timer · Relaxed exploration</span>
+          <span class="mode-best" id="best-normal">Best: —</span>
+        </div>
+        <div id="mode-express" class="mode-opt">
+          <strong>Express Mode</strong>
+          <span>10:00 countdown per carriage</span>
+          <span class="mode-best" id="best-express">Best: —</span>
+        </div>
+      </div>
+
+      <div id="records-strip" class="records-strip">
+        <span>🏆 Normal Best <b id="rec-normal">—</b></span>
+        <span>⚡ Express Best <b id="rec-express">—</b></span>
+        <span>🚆 Cars Cleared <b id="rec-escapes">0/3</b></span>
+      </div>
+
+      <div id="saved-run-box" class="saved-run-box" style="display:none;">
+        <div id="saved-run-info" class="saved-run-info"></div>
+        <div class="saved-run-actions">
+          <button id="btn-continue" class="btn-brass primary btn-start">▶ CONTINUE SAVED RUN</button>
+          <button id="btn-new-run" class="btn-brass btn-start">NEW RUN</button>
+        </div>
+      </div>
+
+      <button id="btn-play" class="btn-brass primary btn-start">BOARD CAR 4 &amp; ESCAPE</button>
+      <div class="controls-note">Drag to look around · Tap/Click hotspots · WASD optional · M mute</div>
+    </div>
+  </div>
+
+  <!-- VICTORY / TIMEOUT SCREEN -->
+  <div id="end-screen">
+    <div class="title-card">
+      <div id="end-eyebrow" class="title-eyebrow">ESCAPED · CAR 4 SLEEPER CABIN</div>
+      <h1 id="end-title">CARRIAGE CLEARED</h1>
+      <p id="end-desc" class="title-desc">
+        The heavy brass bolt snaps back as lightning illuminates the rain-swept corridor.
+      </p>
+      <div class="end-stats">
+        <div class="stat-box"><span id="stat-time" class="st-val">00:00</span><span class="st-lbl">Time</span></div>
+        <div class="stat-box"><span id="stat-mode" class="st-val">Normal</span><span class="st-lbl">Mode</span></div>
+        <div class="stat-box"><span id="stat-hints" class="st-val">0</span><span class="st-lbl">Hints Used</span></div>
+      </div>
+      <div id="end-record" class="end-record"></div>
+      <div class="records-strip" id="end-records">
+        <span>🏆 Normal Best <b id="end-rec-normal">—</b></span>
+        <span>⚡ Express Best <b id="end-rec-express">—</b></span>
+        <span>🚆 Cars Cleared <b id="end-rec-escapes">0/3</b></span>
+      </div>
+      <div class="end-actions">
+        <button id="btn-next-car" class="btn-brass primary btn-start" style="display:none;">ADVANCE TO NEXT CARRIAGE →</button>
+        <button id="btn-replay" class="btn-brass btn-start">JOURNEY MENU / REPLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD PREVIEW OVERLAY (used outside CrazyGames; real SDK ads replace it on CrazyGames) -->
+  <div id="ad-overlay" aria-hidden="true">
+    <div class="ad-card">
+      <div class="ad-kind">AD BREAK · PREVIEW</div>
+      <div class="ad-art">🚆<span>REUNIFICATION EXPRESS</span></div>
+      <div class="ad-reward">Resuming your journey shortly</div>
+      <div class="ad-progress"><div class="ad-progress-fill"></div></div>
+      <div class="ad-count">1.2s</div>
+    </div>
+  </div>
+
+  <script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<script type="module" src="js/aaa-assets.js"></script>
+  </body>
+</html>
